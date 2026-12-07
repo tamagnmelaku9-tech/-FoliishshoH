@@ -1,0 +1,249 @@
+{
+  "entities": {
+    "DriverProfile": {
+      "title": "DriverProfile",
+      "description": "Authenticated Hawassa driver profile and daily fuel refill quota state in EAT (Africa/Addis_Ababa).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the driver." },
+        "fullName": { "type": "string", "description": "Driver full name." },
+        "phoneNumber": { "type": "string", "description": "Ethiopian mobile number (+251...)." },
+        "plateNumber": { "type": "string", "description": "Vehicle license plate number." },
+        "vehicleType": {
+          "type": "string",
+          "enum": ["SEDAN", "BAJAJ", "MINIBUS", "SUV_PICKUP", "TRUCK", "MOTORCYCLE"],
+          "description": "Vehicle category."
+        },
+        "dailyQuotaDateEat": { "type": "string", "description": "Current EAT calendar date (YYYY-MM-DD) for the 1-per-day quota." },
+        "dailyRefillUsed": { "type": "boolean", "description": "Whether today's single fuel refill quota has been used." },
+        "lastRefillStationName": { "type": "string", "description": "Optional name of last refilled station." },
+        "lastRefillReceiptCode": { "type": "string", "description": "Optional digital receipt code of last refill." },
+        "coordinatorOverrideActive": { "type": "boolean", "description": "True when a Coordinator reset/overrode today's quota." },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether initial Ethiopian driver registration was completed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "phoneNumber",
+        "plateNumber",
+        "vehicleType",
+        "dailyQuotaDateEat",
+        "dailyRefillUsed",
+        "coordinatorOverrideActive",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Station": {
+      "title": "Station",
+      "description": "Hawassa fuel station live availability and queue state synced with the Coordinator dashboard.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Driver UID owning this synced station feed document." },
+        "name": { "type": "string", "description": "Station official name." },
+        "brand": {
+          "type": "string",
+          "enum": ["TOTAL_ENERGIES", "OLA_ENERGY", "YETEBABERUT", "GOMEJU", "NOC", "HABESHA", "TAF_OIL", "GLOBAL_OIL"],
+          "description": "Fuel brand identifier."
+        },
+        "area": { "type": "string", "description": "Hawassa area/corridor (e.g., Menaheria, Piassa, Tikurwuha)." },
+        "landmark": { "type": "string", "description": "Road landmark or reference." },
+        "plusCode": { "type": "string", "description": "Optional Google Plus Code reference." },
+        "latitude": { "type": "number", "description": "Latitude in Hawassa." },
+        "longitude": { "type": "number", "description": "Longitude in Hawassa." },
+        "fuelStatus": {
+          "type": "string",
+          "enum": ["AVAILABLE", "LIMITED", "OUT"],
+          "description": "Live fuel availability status."
+        },
+        "stationStatus": {
+          "type": "string",
+          "enum": ["OPEN", "PAUSED", "CLOSED"],
+          "description": "Coordinator-controlled station operational status."
+        },
+        "carsInQueue": { "type": "integer", "description": "Current number of vehicles waiting in virtual queue." },
+        "estimatedWaitMinutes": { "type": "integer", "description": "Estimated wait time in minutes." },
+        "currentServingNumber": { "type": "integer", "description": "Currently serving queue number." },
+        "nextTicketNumber": { "type": "integer", "description": "Next ticket number to be issued." },
+        "twentyFourHours": { "type": "boolean", "description": "Whether the station operates 24 hours." },
+        "coordinatorNote": { "type": "string", "description": "Optional live operational notice from the Coordinator." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "brand",
+        "area",
+        "landmark",
+        "latitude",
+        "longitude",
+        "fuelStatus",
+        "stationStatus",
+        "carsInQueue",
+        "estimatedWaitMinutes",
+        "currentServingNumber",
+        "nextTicketNumber",
+        "twentyFourHours",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QueueTicket": {
+      "title": "QueueTicket",
+      "description": "Driver digital queue pass for staggered arrival at a Hawassa fuel station.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Driver UID." },
+        "stationId": { "type": "string", "description": "Referenced station document ID." },
+        "stationName": { "type": "string", "description": "Station name." },
+        "stationArea": { "type": "string", "description": "Station area." },
+        "ticketCode": { "type": "string", "description": "Formatted pass number such as #Q-042." },
+        "queueNumber": { "type": "integer", "description": "Numeric ticket sequence." },
+        "currentServingNumber": { "type": "integer", "description": "Station serving number snapshot." },
+        "arrivalWindow": { "type": "string", "description": "Staggered EAT arrival window." },
+        "fuelType": {
+          "type": "string",
+          "enum": ["BENZINE", "DIESEL"],
+          "description": "Requested fuel type."
+        },
+        "estimatedWaitMinutes": { "type": "integer", "description": "Estimated wait time in minutes." },
+        "status": {
+          "type": "string",
+          "enum": ["WAITING", "CALLED", "CHECKED_IN", "REFUELING", "COMPLETED", "CANCELLED"],
+          "description": "Live pass lifecycle state."
+        },
+        "quotaDateEat": { "type": "string", "description": "EAT date string (YYYY-MM-DD)." },
+        "plateNumber": { "type": "string", "description": "Vehicle plate bound to this pass." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "stationId",
+        "stationName",
+        "stationArea",
+        "ticketCode",
+        "queueNumber",
+        "currentServingNumber",
+        "arrivalWindow",
+        "fuelType",
+        "estimatedWaitMinutes",
+        "status",
+        "quotaDateEat",
+        "plateNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RefillLog": {
+      "title": "RefillLog",
+      "description": "Immutable digital receipt recorded when a driver completes their daily fuel refill.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Driver UID." },
+        "stationId": { "type": "string", "description": "Station ID." },
+        "stationName": { "type": "string", "description": "Station name." },
+        "fuelType": { "type": "string", "enum": ["BENZINE", "DIESEL"], "description": "Fuel dispensed." },
+        "ticketCode": { "type": "string", "description": "Queue ticket code." },
+        "receiptCode": { "type": "string", "description": "Verification receipt code." },
+        "plateNumber": { "type": "string", "description": "Vehicle plate number." },
+        "refillDateEat": { "type": "string", "description": "EAT date (YYYY-MM-DD)." },
+        "litersEstimate": { "type": "integer", "description": "Approximate liters refilled." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId",
+        "stationId",
+        "stationName",
+        "fuelType",
+        "ticketCode",
+        "receiptCode",
+        "plateNumber",
+        "refillDateEat",
+        "litersEstimate",
+        "createdAt"
+      ]
+    },
+    "IssueReport": {
+      "title": "IssueReport",
+      "description": "Driver-submitted field report synced to the Coordinator dashboard.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Driver UID." },
+        "stationId": { "type": "string", "description": "Station ID." },
+        "stationName": { "type": "string", "description": "Station name." },
+        "category": {
+          "type": "string",
+          "enum": ["ROAD_BLOCKED", "PUMP_DOWN", "FUEL_EMPTY", "QUEUE_MISMATCH", "OTHER"],
+          "description": "Issue category."
+        },
+        "notes": { "type": "string", "description": "Driver report details." },
+        "status": {
+          "type": "string",
+          "enum": ["SUBMITTED", "SYNCED"],
+          "description": "Sync status."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId",
+        "stationId",
+        "stationName",
+        "category",
+        "notes",
+        "status",
+        "createdAt"
+      ]
+    },
+    "SyncEvent": {
+      "title": "SyncEvent",
+      "description": "Realtime sync log between Driver app and Coordinator dashboard.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Driver UID." },
+        "actor": { "type": "string", "enum": ["DRIVER", "COORDINATOR"], "description": "Originating actor." },
+        "eventType": { "type": "string", "description": "Machine-readable event code." },
+        "summary": { "type": "string", "description": "Human-readable event summary." },
+        "stationId": { "type": "string", "description": "Optional station ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "userId",
+        "actor",
+        "eventType",
+        "summary",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/DriverProfile" },
+      "description": "Driver profile and daily refill quota status isolated by authenticated UID."
+    },
+    "/users/{userId}/stations/{stationId}": {
+      "schema": { "$ref": "#/entities/Station" },
+      "description": "Live Hawassa fuel stations feed synced for the driver."
+    },
+    "/users/{userId}/queue_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/QueueTicket" },
+      "description": "Driver virtual queue passes and staggered arrival windows."
+    },
+    "/users/{userId}/refill_logs/{logId}": {
+      "schema": { "$ref": "#/entities/RefillLog" },
+      "description": "Immutable digital refill receipts for enforcing 1 refill per day."
+    },
+    "/users/{userId}/issue_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/IssueReport" },
+      "description": "Driver issue reports synced to Coordinator."
+    },
+    "/users/{userId}/sync_events/{eventId}": {
+      "schema": { "$ref": "#/entities/SyncEvent" },
+      "description": "Driver/Coordinator sync event audit trail."
+    }
+  }
+}

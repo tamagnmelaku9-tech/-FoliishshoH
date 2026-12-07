@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">ፎሊሾ (Foliishsho)</string>
+    <string name="tagline_hawassa">Hawassa Smart Fuel Queue &amp; Daily Refill Pass</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="nav_stations">Stations</string>
+    <string name="nav_pass">My Pass</string>
+    <string name="nav_rules">Daily Limit</string>
+    <string name="nav_profile">Profile</string>
+    <string name="quota_eligible_title">Eligible Today • 1/1 Refill Remaining</string>
+    <string name="quota_used_title">Completed Today • 0/1 Remaining</string>
+    <string name="closed_station_note">Permanently closed stations (including Tebarik Gas Station / ተባረክ ነዳጅ ማደያ) are excluded from active Hawassa queues.</string>
+    <string name="google_maps_attribution">Google Maps</string>
+</resources>

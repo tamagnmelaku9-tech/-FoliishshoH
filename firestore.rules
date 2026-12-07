@@ -1,0 +1,300 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId && isValidId(userId);
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDriverProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 60 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 9 && data.phoneNumber.size() <= 20 &&
+             data.plateNumber is string && data.plateNumber.size() >= 3 && data.plateNumber.size() <= 20 &&
+             data.vehicleType in ['SEDAN', 'BAJAJ', 'MINIBUS', 'SUV_PICKUP', 'TRUCK', 'MOTORCYCLE'] &&
+             data.dailyQuotaDateEat is string && data.dailyQuotaDateEat.size() == 10 &&
+             data.dailyRefillUsed is bool &&
+             data.coordinatorOverrideActive is bool &&
+             data.onboardingCompleted is bool &&
+             (!('lastRefillStationName' in data) || (data.lastRefillStationName is string && data.lastRefillStationName.size() <= 120)) &&
+             (!('lastRefillReceiptCode' in data) || (data.lastRefillReceiptCode is string && data.lastRefillReceiptCode.size() <= 40)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStation(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+             data.brand in ['TOTAL_ENERGIES', 'OLA_ENERGY', 'YETEBABERUT', 'GOMEJU', 'NOC', 'HABESHA', 'TAF_OIL', 'GLOBAL_OIL'] &&
+             data.area is string && data.area.size() >= 2 && data.area.size() <= 50 &&
+             data.landmark is string && data.landmark.size() >= 2 && data.landmark.size() <= 120 &&
+             (!('plusCode' in data) || (data.plusCode is string && data.plusCode.size() <= 20)) &&
+             data.latitude is number && data.latitude >= 6.8 && data.latitude <= 7.3 &&
+             data.longitude is number && data.longitude >= 38.2 && data.longitude <= 38.8 &&
+             data.fuelStatus in ['AVAILABLE', 'LIMITED', 'OUT'] &&
+             data.stationStatus in ['OPEN', 'PAUSED', 'CLOSED'] &&
+             data.carsInQueue is int && data.carsInQueue >= 0 && data.carsInQueue <= 500 &&
+             data.estimatedWaitMinutes is int && data.estimatedWaitMinutes >= 0 && data.estimatedWaitMinutes <= 600 &&
+             data.currentServingNumber is int && data.currentServingNumber >= 1 && data.currentServingNumber <= 9999 &&
+             data.nextTicketNumber is int && data.nextTicketNumber >= 1 && data.nextTicketNumber <= 9999 &&
+             data.twentyFourHours is bool &&
+             (!('coordinatorNote' in data) || (data.coordinatorNote is string && data.coordinatorNote.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQueueTicket(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             isValidId(data.stationId) &&
+             data.stationName is string && data.stationName.size() >= 2 && data.stationName.size() <= 120 &&
+             data.stationArea is string && data.stationArea.size() >= 2 && data.stationArea.size() <= 50 &&
+             data.ticketCode is string && data.ticketCode.size() >= 3 && data.ticketCode.size() <= 16 &&
+             data.queueNumber is int && data.queueNumber >= 1 && data.queueNumber <= 9999 &&
+             data.currentServingNumber is int && data.currentServingNumber >= 1 && data.currentServingNumber <= 9999 &&
+             data.arrivalWindow is string && data.arrivalWindow.size() >= 3 && data.arrivalWindow.size() <= 40 &&
+             data.fuelType in ['BENZINE', 'DIESEL'] &&
+             data.estimatedWaitMinutes is int && data.estimatedWaitMinutes >= 0 && data.estimatedWaitMinutes <= 600 &&
+             data.status in ['WAITING', 'CALLED', 'CHECKED_IN', 'REFUELING', 'COMPLETED', 'CANCELLED'] &&
+             data.quotaDateEat is string && data.quotaDateEat.size() == 10 &&
+             data.plateNumber is string && data.plateNumber.size() >= 3 && data.plateNumber.size() <= 20 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRefillLog(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             isValidId(data.stationId) &&
+             data.stationName is string && data.stationName.size() >= 2 && data.stationName.size() <= 120 &&
+             data.fuelType in ['BENZINE', 'DIESEL'] &&
+             data.ticketCode is string && data.ticketCode.size() >= 3 && data.ticketCode.size() <= 16 &&
+             data.receiptCode is string && data.receiptCode.size() >= 4 && data.receiptCode.size() <= 30 &&
+             data.plateNumber is string && data.plateNumber.size() >= 3 && data.plateNumber.size() <= 20 &&
+             data.refillDateEat is string && data.refillDateEat.size() == 10 &&
+             data.litersEstimate is int && data.litersEstimate >= 1 && data.litersEstimate <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidIssueReport(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             isValidId(data.stationId) &&
+             data.stationName is string && data.stationName.size() >= 2 && data.stationName.size() <= 120 &&
+             data.category in ['ROAD_BLOCKED', 'PUMP_DOWN', 'FUEL_EMPTY', 'QUEUE_MISMATCH', 'OTHER'] &&
+             data.notes is string && data.notes.size() >= 3 && data.notes.size() <= 300 &&
+             data.status in ['SUBMITTED', 'SYNCED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSyncEvent(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.actor in ['DRIVER', 'COORDINATOR'] &&
+             data.eventType is string && data.eventType.size() >= 3 && data.eventType.size() <= 40 &&
+             data.summary is string && data.summary.size() >= 3 && data.summary.size() <= 200 &&
+             (!('stationId' in data) || isValidId(data.stationId)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'fullName', 'phoneNumber', 'plateNumber', 'vehicleType',
+                         'dailyQuotaDateEat', 'dailyRefillUsed', 'coordinatorOverrideActive',
+                         'onboardingCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'phoneNumber', 'plateNumber', 'vehicleType',
+                         'dailyQuotaDateEat', 'dailyRefillUsed', 'lastRefillStationName',
+                         'lastRefillReceiptCode', 'coordinatorOverrideActive', 'onboardingCompleted',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDriverProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidDriverProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Update driver vehicle/contact details
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'fullName', 'phoneNumber', 'plateNumber', 'vehicleType',
+                           'onboardingCompleted', 'updatedAt'
+                         ]) ||
+                         // Action 2: Mark daily refill quota used or reset at new EAT day / coordinator override
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dailyQuotaDateEat', 'dailyRefillUsed', 'lastRefillStationName',
+                           'lastRefillReceiptCode', 'coordinatorOverrideActive', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId);
+
+      match /stations/{stationId} {
+        allow get: if isOwner(userId) && isValidId(stationId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isOwner(userId) &&
+                         isValidId(stationId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'brand', 'area', 'landmark',
+                           'latitude', 'longitude', 'fuelStatus', 'stationStatus',
+                           'carsInQueue', 'estimatedWaitMinutes', 'currentServingNumber',
+                           'nextTicketNumber', 'twentyFourHours', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'brand', 'area', 'landmark', 'plusCode',
+                           'latitude', 'longitude', 'fuelStatus', 'stationStatus',
+                           'carsInQueue', 'estimatedWaitMinutes', 'currentServingNumber',
+                           'nextTicketNumber', 'twentyFourHours', 'coordinatorNote',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidStation(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(stationId) &&
+                         isValidStation(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action 1: Driver joins or leaves queue (updates counts / nextTicketNumber)
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'carsInQueue', 'estimatedWaitMinutes', 'nextTicketNumber', 'updatedAt'
+                           ]) ||
+                           // Action 2: Coordinator dashboard live sync / simulator status & serving update
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'fuelStatus', 'stationStatus', 'carsInQueue', 'estimatedWaitMinutes',
+                             'currentServingNumber', 'nextTicketNumber', 'coordinatorNote', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(stationId);
+      }
+
+      match /queue_tickets/{ticketId} {
+        allow get: if isOwner(userId) && isValidId(ticketId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isOwner(userId) &&
+                         isValidId(ticketId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'stationId', 'stationName', 'stationArea',
+                           'ticketCode', 'queueNumber', 'currentServingNumber',
+                           'arrivalWindow', 'fuelType', 'estimatedWaitMinutes',
+                           'status', 'quotaDateEat', 'plateNumber', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'stationId', 'stationName', 'stationArea',
+                           'ticketCode', 'queueNumber', 'currentServingNumber',
+                           'arrivalWindow', 'fuelType', 'estimatedWaitMinutes',
+                           'status', 'quotaDateEat', 'plateNumber', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().status == 'WAITING' &&
+                         exists(/databases/$(database)/documents/users/$(userId)/stations/$(incoming().stationId)) &&
+                         isValidQueueTicket(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(ticketId) &&
+                         isValidQueueTicket(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().stationId == existing().stationId &&
+                         incoming().createdAt == existing().createdAt &&
+                         !(existing().status in ['COMPLETED', 'CANCELLED']) &&
+                         (
+                           // Action 1: Lifecycle status advance (WAITING -> CALLED -> CHECKED_IN -> REFUELING -> COMPLETED/CANCELLED)
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'currentServingNumber', 'estimatedWaitMinutes', 'arrivalWindow', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(ticketId);
+      }
+
+      match /refill_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'stationId', 'stationName', 'fuelType',
+                           'ticketCode', 'receiptCode', 'plateNumber',
+                           'refillDateEat', 'litersEstimate', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'stationId', 'stationName', 'fuelType',
+                           'ticketCode', 'receiptCode', 'plateNumber',
+                           'refillDateEat', 'litersEstimate', 'createdAt'
+                         ]) &&
+                         isValidRefillLog(incoming());
+
+        // Refill receipts are immutable once issued
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /issue_reports/{reportId} {
+        allow get: if isOwner(userId) && isValidId(reportId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isOwner(userId) &&
+                         isValidId(reportId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'stationId', 'stationName', 'category', 'notes', 'status', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'stationId', 'stationName', 'category', 'notes', 'status', 'createdAt'
+                         ]) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/stations/$(incoming().stationId)) &&
+                         isValidIssueReport(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(reportId);
+      }
+
+      match /sync_events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isOwner(userId) &&
+                         isValidId(eventId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'actor', 'eventType', 'summary', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'actor', 'eventType', 'summary', 'stationId', 'createdAt'
+                         ]) &&
+                         isValidSyncEvent(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ፎሊሾ (Foliishsho)",
+  "description": "Smart fuel station queue, live availability map, and daily refill limit pass for drivers in Hawassa, Ethiopia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
